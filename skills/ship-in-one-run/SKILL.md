@@ -1,6 +1,6 @@
 ---
 name: ship-in-one-run
-description: Use when the user hands over a spec, brief or Figma link and wants a working, deployed product rather than a plan, when a new product or feature brief lands in specs/, for a hackathon or prototype that must end on a real URL, or when the user says "ship this spec", "build and ship X" or "turn this spec into a live app". Also use when weekend-saas needs the build and deploy part done in one run.
+description: Use when the user hands over a spec, brief or Figma link and wants a working, deployed product rather than a plan, when a new product or feature brief lands in specs/, for a hackathon or prototype that must end on a real URL, or when the user says "ship this spec", "build and ship X" or "turn this spec into a live app". Not for a paid side product that needs a Stripe checkout and launch posts by the weekend; use weekend-saas for that.
 argument-hint: "[spec-path-or-url] [host] [hours]"
 ---
 
@@ -79,6 +79,16 @@ The user checks in a few times with plain sentences. Act on each one immediately
 - "Stop adding features. Make what exists feel finished."
 
 ## Checks (before you say you're done)
+
+Rate each check by how far its proof got, and report the level next to it:
+
+1. **Said so.** Your own claim. Worth nothing alone.
+2. **Cited.** A real `file:line`, log line or URL shows it.
+3. **Traced.** You walked the failure case step by step, and it can't happen.
+4. **Ran it.** A command, script or test against the real thing printed the result.
+5. **Reproduced.** You saw it in the running app, service or page.
+
+A check that stops at 1 or 2 is **unproven**, not passed. Say so in the report instead of rounding it up.
 
 - **Production works, not only preview.** The URL loads, and signup plus the core path pass e2e against prod:
   `curl -fsS -o /dev/null -w '%{http_code}\n' "$PROD_URL"`, then `BASE_URL="$PROD_URL" npx playwright test e2e/core-path.spec.ts`

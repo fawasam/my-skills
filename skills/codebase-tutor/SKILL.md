@@ -1,6 +1,6 @@
 ---
 name: codebase-tutor
-description: Use when the user has cloned a repo they have never read, is joining a new project, is about to make a first PR or big feature in code they did not write, or asks "how does this code work", "explain this codebase", "teach me this repo" or "where do I start". Also use when another skill needs a map of an unfamiliar repo first.
+description: Use when the user wants a full onboarding pack for a repo they have never read, such as when joining a new project or before a first PR or big feature in code they did not write, or says "teach me this repo", "give me a tour of this codebase", "onboard me to this repo" or "where do I start". Writes ARCHITECTURE.md, TOUR.md and QUIZ.md. Not for a single question about how one part of the code works; answer that directly.
 argument-hint: "[repo-url-or-path] [level] [goal] [minutes]"
 ---
 
@@ -12,6 +12,8 @@ Make the user actually understand the repo by the end of one session. Not a summ
 - `TOUR.md` that the user can follow file by file.
 - `QUIZ.md` with three levels that get harder.
 - A list of the five places where the user would most likely break something on a first PR.
+
+If the user only asked how one part works, answer that from the code and offer the full tour. Don't start a worktree and three files for a single question.
 
 ## Role
 
@@ -82,6 +84,16 @@ The user may interrupt while the skill runs. Each interruption becomes the new p
 - "Give me the one test I should read to understand the core loop."
 
 ## Checks (before you say you're done)
+
+Rate each check by how far its proof got, and report the level next to it:
+
+1. **Said so.** Your own claim. Worth nothing alone.
+2. **Cited.** A real `file:line`, log line or URL shows it.
+3. **Traced.** You walked the failure case step by step, and it can't happen.
+4. **Ran it.** A command, script or test against the real thing printed the result.
+5. **Reproduced.** You saw it in the running app, service or page.
+
+A check that stops at 1 or 2 is **unproven**, not passed. Say so in the report instead of rounding it up.
 
 - **Every path in ARCHITECTURE.md exists.** Extract the paths with a script, test each one and list any misses. For example:
   `grep -oE '[A-Za-z0-9_./-]+\.[A-Za-z]+(:[0-9-]+)?' docs/onboarding/ARCHITECTURE.md | cut -d: -f1 | sort -u | while read p; do [ -e "$p" ] || echo "MISSING $p"; done`

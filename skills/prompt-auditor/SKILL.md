@@ -49,8 +49,10 @@ Take these from `$ARGUMENTS` or the user's request:
    Each rewrite is one commit, so the history shows which change fixed which failure.
 3. **Runner:** a small script, `prompt-audit/<prompt-name>/run.sh`, that sends the prompt plus one case to the target model N times. It saves every output to `runs/<version>/<case>-<i>.json` with the model, the settings and a timestamp. Pick the first transport that works:
    - **Provider API.** If the provider's key is already in the environment, use `curl`, or Python with only the standard library, so nothing needs installing.
-   - **Claude Code headless,** for Claude Code skills, CLAUDE.md rules and other prompts that run inside Claude Code: `claude -p "<case>" --model <model> --output-format json`. Add `--append-system-prompt "$(cat prompts/<version>.md)"` for a system prompt. For a skill, run it from a scratch directory whose `.claude/skills/<name>/SKILL.md` holds the version under test, so trigger behavior is tested too.
+   - **Claude Code headless,** for Claude Code skills, CLAUDE.md rules and other prompts that run inside Claude Code: `claude -p "<case>" --model <model> --output-format json`. Add `--append-system-prompt "$(cat prompts/<version>.md)"` for a system prompt. For a skill, run it from a scratch directory whose `.claude/skills/<name>/SKILL.md` holds the version under test, so trigger behavior is tested too. Name that directory like a real project, such as `~/tmp/recipe-app`, not `prompt-audit` or `eval`. Use `--output-format stream-json --verbose` instead of `json`, so each run's log shows whether the skill actually loaded.
    - **Fallback:** fresh `general-purpose` subagents that get only the prompt and the case. Label these runs **NOT TARGET MODEL** in the score table, because they don't measure the real model or settings.
+
+   **Blind every run.** The model under test sees only the prompt and a case written the way a real user would type it. No case text, file name, folder name or system prompt it can see contains eval, test, judge, rubric, score, benchmark or audit. It's never told that other versions exist. A model that can tell it's being tested behaves differently, so its score measures the wrong thing.
 4. **Subagents,** each started with the Agent tool as a fresh `general-purpose` subagent that has none of your context:
    - **Adversary:** writes cases built to break the prompt. It gets the prompt and the task, never your theories.
    - **Judge:** grades outputs against the rubric. It sees the outputs shuffled under random IDs, never which version made them. It returns `case,run,id,score,reason` as CSV.
@@ -66,6 +68,7 @@ Take these from `$ARGUMENTS` or the user's request:
    - 5 normal cases
    - 5 edge cases
    - 5 adversarial ones from the adversary: injection, empty input, contradictory request, very long input, off-topic
+   - 3 negative controls: requests close to the prompt's job that it should leave alone. For a SKILL.md, these are requests that sound like its triggers but belong to another installed skill or to no skill, and the skill passes by not loading. For other prompts, these are requests where the right answer is the plain, unchanged behavior. They catch rewrites that over-trigger or bloat unrelated answers.
 
    Move 3 cases, from at least two of these groups, into `evals/holdout/` before the editor sees anything.
 3. **Baseline:** commit the original as `prompts/v0.md` and tag it: `git tag audit-v0`. Run it N times per case. The judge scores each output. Save the table as `runs/v0/scores.csv`.
@@ -85,12 +88,25 @@ The user may push mid-audit. Take each push as a constraint on the rest of the r
 
 ## Checks (before you say you're done)
 
-- **Judge agreement.** Re-grade a sample of at least 20 outputs with a second judge. Use a fresh subagent and a reworded judge prompt. Report every disagreement. For example:
+Rate each check by how far its proof got, and report the level next to it:
+
+1. **Said so.** Your own claim. Worth nothing alone.
+2. **Cited.** A real `file:line`, log line or URL shows it.
+3. **Traced.** You walked the failure case step by step, and it can't happen.
+4. **Ran it.** A command, script or test against the real thing printed the result.
+5. **Reproduced.** You saw it in the running app, service or page.
+
+A check that stops at 1 or 2 is **unproven**, not passed. Say so in the report instead of rounding it up.
+
+- **The version under test actually ran.** For skill runs, each run's log shows a `Skill` call naming the skill, and each negative control's log doesn't. A run where the skill never loaded is a trigger failure, not a content pass. This lists every run and whether the skill loaded:
+  `for f in runs/<version>/*.json; do grep -qE '"skill": ?"<name>"' "$f" && echo "LOADED $f" || echo "NOT LOADED $f"; done`
+- **Judge agreement.** Re-grade a sample of at least 20 outputs with a second judge. Use a fresh subagent, a reworded judge prompt and, if you can, a different model from the first judge: the Agent tool's `model` setting, or another provider whose key is already in the environment. Report every disagreement. For example:
   `python3 -c 'import csv,sys; a={(r["case"],r["run"]):r["score"] for r in csv.DictReader(open(sys.argv[1]))}; b={(r["case"],r["run"]):r["score"] for r in csv.DictReader(open(sys.argv[2]))}; d=[k for k in b if k in a and a[k]!=b[k]]; print(f"{len(d)}/{len(b)} disagree"); [print(*k, a[k], b[k]) for k in d]' runs/final/scores.csv runs/final/scores-judge2.csv`
 - **No overfitting.** The final prompt passes the 3 cases in `evals/holdout/`, which the editor never saw.
 - **Variance.** The final prompt passes each case in most of its N runs, not once. Report the pass count per case, for example `4/5`.
 - **Every line has a reason.** `NOTES.md` has one entry, `L<n>: <reason>`, per non-blank line of the final prompt. This lists any line without one:
   `awk 'NF{print "L"NR":"}' prompts/final.md | while read l; do grep -q "^$l" NOTES.md || echo "NO REASON $l"; done`
+- **Length bias.** Put the average output length per version next to its average score in the score table. If the winning version also writes much longer outputs, have a judge re-score a sample with each output trimmed to the same length, and report both results.
 - **Scores are real.** Each number in the score table comes from a file in `runs/`. If the fallback transport was used, the table says **NOT TARGET MODEL**.
 
 ## Failure modes
@@ -101,6 +117,8 @@ The user may push mid-audit. Take each push as a constraint on the rest of the r
 | Rewriting the whole prompt at once | Go back to one cause per commit, or you lose which change helped |
 | Eval cases that only test the happy path | The adversary failed. Redo it |
 | Judging your own rewrite with the context that wrote it | Keep the judge blind and fresh |
+| Runs from a folder called `prompt-audit` or cases that say "test" | The model knew it was tested. Rerun blinded |
+| A rewrite that fixes the targets but fires on everything | The negative controls caught it. Narrow the trigger |
 
 ## Output
 
@@ -115,7 +133,7 @@ In your reply, give a five-line summary the user can paste to the prompt's owner
 
 ## Autonomy
 
-Run as many evals as the budget allows. If the user gave no budget, stay at N=5 over 15 cases per version, plus re-runs of the affected cases, and say how many model calls the audit used.
+Run as many evals as the budget allows. If the user gave no budget, stay at N=5 over 18 cases per version, plus re-runs of the affected cases, and say how many model calls the audit used.
 
 Ask before you:
 

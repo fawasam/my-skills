@@ -1,6 +1,6 @@
 ---
 name: weekend-saas
-description: Use when the user has a small product idea they want live and charging by Sunday night, wants a side project to find a paying first user rather than scale, wants payments added to a prototype that already works, is missing landing copy or launch drafts before a launch, or says "launch X", "weekend-saas X" or "build a paid MVP this weekend".
+description: Use when the user has a small product idea they want live and charging by Sunday night, wants a side project to find a paying first user rather than scale, wants payments added to a prototype that already works, is missing landing copy or launch drafts before a launch, or says "launch X", "weekend-saas X" or "build a paid MVP this weekend". Not for a free app, internal tool or feature built from a written spec with no payments; use ship-in-one-run for that.
 argument-hint: "[idea] [price] [domain]"
 ---
 
@@ -88,6 +88,16 @@ Steers come as short lines. Act on them right away, for example:
 - "The launch post reads like an ad. Make it sound like I built it on my couch this weekend."
 
 ## Checks (before you say you're done)
+
+Rate each check by how far its proof got, and report the level next to it:
+
+1. **Said so.** Your own claim. Worth nothing alone.
+2. **Cited.** A real `file:line`, log line or URL shows it.
+3. **Traced.** You walked the failure case step by step, and it can't happen.
+4. **Ran it.** A command, script or test against the real thing printed the result.
+5. **Reproduced.** You saw it in the running app, service or page.
+
+A check that stops at 1 or 2 is **unproven**, not passed. Say so in the report instead of rounding it up.
 
 - **Playwright buys the product on production in test mode,** gets unlocked, and cancels in the portal. Use Stripe's test card `4242 4242 4242 4242`:
   `BASE_URL="https://<domain>" npx playwright test e2e/purchase.spec.ts`

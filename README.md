@@ -50,4 +50,10 @@ These author attributions are unverified.
 
 The pack's last slide, `install-all` (credited to @monokern), is a Codex installer that copies the five skills and writes `AGENTS.md` routing rules. It isn't adapted here, because the Install section above does that job in Claude Code.
 
+Three later changes are adapted from Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT):
+
+- The five-level proof ladder in every skill's Checks section comes from pstack's `blast-radius` skill.
+- The blinded runs, negative controls, skill-load check and length-bias check in `prompt-auditor` come from pstack's eval playbook.
+- The "Not for…" lines in the descriptions follow pstack's practice of keeping a skill from firing on requests that belong elsewhere.
+
 The prompts in `prompts/gpt-6.3-astra-100.md` are from the "Unofficial prompt pack by @unicodef1wn", [reposted on X by @1920web1080](https://x.com/1920web1080/status/2134244880150880284). They are transcribed word for word.

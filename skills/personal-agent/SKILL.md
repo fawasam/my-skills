@@ -78,6 +78,16 @@ The user will poke it while you build. Treat each poke as a requirement, for exa
 
 ## Checks (before you say you're done)
 
+Rate each check by how far its proof got, and report the level next to it:
+
+1. **Said so.** Your own claim. Worth nothing alone.
+2. **Cited.** A real `file:line`, log line or URL shows it.
+3. **Traced.** You walked the failure case step by step, and it can't happen.
+4. **Ran it.** A command, script or test against the real thing printed the result.
+5. **Reproduced.** You saw it in the running app, service or page.
+
+A check that stops at 1 or 2 is **unproven**, not passed. Say so in the report instead of rounding it up.
+
 - **Restart test.** Kill the daemon mid-task. It comes back, then finishes or reports cleanly:
   `pkill -9 -f assistant-daemon; sleep 5; pgrep -f assistant-daemon && tail -n 20 ~/.assistant/logs/agent.log`
 - **Memory test.** Tell it a fact, restart it, and ask about the fact in the next session:
