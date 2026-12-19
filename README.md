@@ -1,1 +1,43 @@
 # my-skills
+
+Personal Claude Code skills.
+
+## Skills
+
+| Skill | Use when |
+|---|---|
+| [codebase-tutor](skills/codebase-tutor/SKILL.md) | You're new to a repo and want a guided tour, a module map, experiments and quizzes, written to `docs/onboarding/` |
+| [prompt-auditor](skills/prompt-auditor/SKILL.md) | A prompt or SKILL.md gives flaky, wrong or off-format answers and you want an eval set, a rewrite that passes it, and a before/after diff |
+| [ship-in-one-run](skills/ship-in-one-run/SKILL.md) | You have a spec and want a deployed, tested app with a live URL and green CI, not a plan |
+| [weekend-saas](skills/weekend-saas/SKILL.md) | You want a small paid product live by Sunday: landing page, product, Stripe checkout and launch drafts |
+| [personal-agent](skills/personal-agent/SKILL.md) | You want your own local assistant with file memory, skills as folders, permissioned tools and a phone channel |
+
+## Install
+
+Copy or symlink a skill folder into `~/.claude/skills/` (personal) or `.claude/skills/` (per project):
+
+```sh
+ln -s "$PWD/skills/codebase-tutor" ~/.claude/skills/codebase-tutor
+```
+
+Or link all of them:
+
+```sh
+for s in skills/*/; do ln -s "$PWD/$s" ~/.claude/skills/"$(basename "$s")"; done
+```
+
+## Credits
+
+These skills are adapted for Claude Code from the "GPT-6.3 Astra Skill Pack" carousel posted by [@Grow_withAI](https://x.com/Grow_withAI/status/2134263713129791523). The originals are written for Codex. Every slide says "prompt wording arranged by @monokern". The slides credit these authors:
+
+| Skill | Credited on the slide to |
+|---|---|
+| codebase-tutor | Andrej Karpathy |
+| prompt-auditor | Andrej Karpathy |
+| ship-in-one-run | Greg Brockman |
+| weekend-saas | Greg Brockman |
+| personal-agent | Peter Steinberger |
+
+These author attributions are unverified.
+
+The pack's last slide, `install-all` (credited to @monokern), is a Codex installer that copies the five skills and writes `AGENTS.md` routing rules. It isn't adapted here, because the Install section above does that job in Claude Code.
